@@ -11,9 +11,10 @@ Branch `feat/renovacion`; push, merge and deploy stay with Natalia.
 ## Tasks
 - [x] T1 (S4): Replace CRA with Vite + React + TS scaffold, tests runner — inline — commit: 0cc5016
 - [x] T2 (S1-S3): Content JSON es/en, language + theme state, components ported from design 04, tests — inline (worker failed on quota) — commits: 6ba4508, 5e1ce73
-- [ ] T3 (S1, S4): README, sitemap (in 0cc5016); `npm test` 13/13, typecheck and build pass. Pending: visual check by Natalia, native review (due, high: item 5) and independent verify.
+- [x] T3 (S1, S4): README, sitemap (in 0cc5016); `npm test` 13/13, typecheck and build pass. Verification done inline by the parent at Natalia's request ("hazlo tu"), NOT independent: 4 mutations caught by tests/tsc, 72/72 design strings present in es.json, CSS variables and 32/32 SVG shapes match design 04, npm audit 0 vulnerabilities. Pending: Natalia's visual check, native review (due, high: item 5), independent verify after subagent quota resets.
 
 ## Log
 - L1: "esta perfecto, ya puedes construir, pero antes, nada mas me gustaria que todo el texto se consuma por un json, no se si se peuda hacer esto. y ademas que sea en ingles y español"
 - L2: Answers: write in C:\proyectos\natalialeal-dev.com on a new branch; Vite + React + TS; replace everything; placeholders for links and CV.
 - L3: Worker gentle-ai-worker failed on quota (resets 6:00 p.m.) before writing anything; Natalia chose "Hacelo vos directo ahora".
+- L4: gentle-ai-verify also failed on quota. Natalia: "hazlo tu" (inline verification).
