@@ -24,7 +24,12 @@ All visible text lives in JSON. Components contain no copy.
 | `src/content/links.json` | LinkedIn, GitHub, and email links (shared by both languages) |
 
 - Change a text in **both** language files. The tests fail if their keys stop matching.
-- The CV download link is `hero.cvButton.href` in each language file, so each language can point to its own PDF (for example `/cv/natalia-leal-es.pdf` in `public/cv/`).
+- The CV download link is `hero.cvButton.href` in each language file: `public/cv/Natalia-Leal-CV-ES.docx` and `public/cv/Natalia-Leal-CV-EN.docx`. A test fails if a link points to a missing file.
+- The CV files are generated in the `ev` repository without the phone number:
+  ```bash
+  CV_PUBLIC=1 node export-docx-es.js ../natalialeal-dev.com/public/cv/Natalia-Leal-CV-ES.docx
+  CV_PUBLIC=1 node export-docx-v2.js ../natalialeal-dev.com/public/cv/Natalia-Leal-CV-EN.docx
+  ```
 - For the email link, use `mailto:your@address`.
 
 ## Language and theme

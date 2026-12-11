@@ -31,7 +31,7 @@
       "Los últimos años los dediqué a Node.js, TypeScript y NestJS, construyendo las APIs de una aplicación de servicios financieros sobre una arquitectura de microservicios en AWS.",
       "En mi trabajo anterior pasé de escribir servicios a coordinar releases entre seis equipos, desarrollando mi comunicación y aprendiendo otras perspectivas en el ciclo de vida del desarrollo. Hoy busco volver al centro técnico sin perder esa vista amplia."
     ],
-    "cvButton": { "label": "Descargar CV", "href": "#" },
+    "cvButton": { "label": "Descargar CV", "href": "/cv/Natalia-Leal-CV-ES.docx" },
     "contactButton": { "label": "Contactar", "href": "#contacto" },
     "facts": [
       { "label": "Experiencia", "value": "10+ años" },

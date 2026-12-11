@@ -5,6 +5,8 @@ import App from './App';
 import es from './content/es.json';
 import en from './content/en.json';
 import links from './content/links.json';
+import { existsSync } from 'node:fs';
+import { resolve } from 'node:path';
 
 type Json = string | number | boolean | null | Json[] | { [key: string]: Json };
 
@@ -175,6 +177,14 @@ describe('links', () => {
       expect(anchors.length).toBeGreaterThanOrEqual(2); // social card + footer
       for (const anchor of anchors) expect(anchor).toHaveAttribute('href', href);
     }
+  });
+
+  it.each([
+    ['es', es],
+    ['en', en],
+  ] as const)('the %s CV link points to a file shipped in public/', (_lang, t) => {
+    expect(t.hero.cvButton.href).toMatch(/^\/cv\/.+\.docx$/);
+    expect(existsSync(resolve(process.cwd(), 'public', t.hero.cvButton.href.slice(1)))).toBe(true);
   });
 
   it('uses the CV link of the active language', () => {

@@ -15,7 +15,7 @@ export default function Hero() {
           </p>
         ))}
         <div className="ctas">
-          <a className="btn primary" href={hero.cvButton.href}>
+          <a className="btn primary" href={hero.cvButton.href} download>
             {hero.cvButton.label}
           </a>
           <a className="btn secondary" href={hero.contactButton.href}>

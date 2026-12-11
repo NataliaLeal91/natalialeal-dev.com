@@ -18,3 +18,4 @@ Branch `feat/renovacion`; push, merge and deploy stay with Natalia.
 - L2: Answers: write in C:\proyectos\natalialeal-dev.com on a new branch; Vite + React + TS; replace everything; placeholders for links and CV.
 - L3: Worker gentle-ai-worker failed on quota (resets 6:00 p.m.) before writing anything; Natalia chose "Hacelo vos directo ahora".
 - L4: gentle-ai-verify also failed on quota. Natalia: "hazlo tu" (inline verification).
+- L5: "guarda los avances en engram y genera los docx para ponerlos igual en la pagina para descargar". Answers: remove the phone from the public CV; "solo pon la fecha fin en macropay que fue noviembre 2026, y pon +10 igual en el cv"; use the real LinkedIn/GitHub/email in links.json.
