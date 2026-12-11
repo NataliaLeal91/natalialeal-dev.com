@@ -9,10 +9,11 @@ Branch `feat/renovacion`; push, merge and deploy stay with Natalia.
 - S4: Decisions (2026-12-11): new branch, not main; Vite + React + TS replaces Create React App; replace all old components; LinkedIn/GitHub/Email URLs and the CV file stay as placeholders in the JSON.
 
 ## Tasks
-- T1 (S4): Replace CRA with Vite + React + TS scaffold, tests runner — route inline — commit: pending
-- T2 (S1-S3): Content JSON es/en, language + theme state, components ported from design 04, tests — route inline — commit: pending
-- T3 (S1, S4): Verify build/tests, README (run, content editing, deploy notes `dist/`), sitemap domain — route inline — commit: pending
+- [x] T1 (S4): Replace CRA with Vite + React + TS scaffold, tests runner — inline — commit: 0cc5016
+- [x] T2 (S1-S3): Content JSON es/en, language + theme state, components ported from design 04, tests — inline (worker failed on quota) — commits: 6ba4508, 5e1ce73
+- [ ] T3 (S1, S4): README, sitemap (in 0cc5016); `npm test` 13/13, typecheck and build pass. Pending: visual check by Natalia, native review (due, high: item 5) and independent verify.
 
 ## Log
 - L1: "esta perfecto, ya puedes construir, pero antes, nada mas me gustaria que todo el texto se consuma por un json, no se si se peuda hacer esto. y ademas que sea en ingles y español"
 - L2: Answers: write in C:\proyectos\natalialeal-dev.com on a new branch; Vite + React + TS; replace everything; placeholders for links and CV.
+- L3: Worker gentle-ai-worker failed on quota (resets 6:00 p.m.) before writing anything; Natalia chose "Hacelo vos directo ahora".
