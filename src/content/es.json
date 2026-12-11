@@ -1,0 +1,91 @@
+{
+  "meta": {
+    "title": "Natalia Leal — Backend Developer",
+    "description": "Natalia Leal, desarrolladora backend con más de 10 años de experiencia en Node.js, TypeScript y AWS."
+  },
+  "a11y": {
+    "skipLink": "Saltar al contenido",
+    "mainNav": "Navegación principal",
+    "contactNav": "Contacto",
+    "factsLabel": "Datos rápidos",
+    "themeToDark": "Activar modo oscuro",
+    "themeToLight": "Activar modo claro",
+    "languageGroup": "Idioma"
+  },
+  "language": {
+    "es": { "short": "ES", "name": "Español" },
+    "en": { "short": "EN", "name": "English" }
+  },
+  "header": {
+    "brand": "Natalia Leal",
+    "nav": [
+      { "href": "#trabajo", "label": "Cómo trabajo" },
+      { "href": "#stack", "label": "Stack" },
+      { "href": "#contacto", "label": "Contacto" }
+    ]
+  },
+  "hero": {
+    "role": "Backend | Middleware | AWS Certified | Environment Management | Web Developer",
+    "title": "Soy Natalia Leal, desarrolladora backend con más de 10 años de experiencia.",
+    "paragraphs": [
+      "Los últimos años los dediqué a Node.js, TypeScript y NestJS, construyendo las APIs de una aplicación de servicios financieros sobre una arquitectura de microservicios en AWS.",
+      "En mi trabajo anterior pasé de escribir servicios a coordinar releases entre seis equipos, desarrollando mi comunicación y aprendiendo otras perspectivas en el ciclo de vida del desarrollo. Hoy busco volver al centro técnico sin perder esa vista amplia."
+    ],
+    "cvButton": { "label": "Descargar CV", "href": "#" },
+    "contactButton": { "label": "Contactar", "href": "#contacto" },
+    "facts": [
+      { "label": "Experiencia", "value": "10+ años" },
+      { "label": "Último rol", "value": "Backend · Macropay" },
+      { "label": "Certificación", "value": "AWS Cloud Practitioner" },
+      { "label": "Base", "value": "Mérida, México" }
+    ]
+  },
+  "social": {
+    "title": "Encontrame en",
+    "linkedin": { "label": "LinkedIn", "handle": "perfil profesional" },
+    "github": { "label": "GitHub", "handle": "NataliaLeal91" },
+    "email": { "label": "Email", "handle": "contacto directo" }
+  },
+  "work": {
+    "title": "Cómo trabajo",
+    "hosting": {
+      "title": "Cómo hice esta página",
+      "description": "Cuando alguien entra a esta página pasan tres cosas: primero se busca dónde está, después se entrega de forma rápida y segura, y por último se leen los archivos desde un lugar protegido.",
+      "diagram": {
+        "title": "Diagrama de cómo se construyó esta página",
+        "description": "Paso 1: el navegador le pregunta a Cloudflare dónde está la página. Paso 2: el navegador le pide la página a CloudFront, que la entrega de forma segura con el certificado de ACM. Paso 3: CloudFront lee los archivos guardados en S3, que nadie más puede ver. Route 53 es donde se compró el dominio y le pasa el control del DNS a Cloudflare.",
+        "zones": { "cloudflare": "Cloudflare · plan Free", "aws": "AWS" },
+        "nodes": {
+          "visitor": { "label": "Visitante", "sub": "tu navegador" },
+          "cloudflare": { "label": "Cloudflare", "sub": "encuentra la dirección" },
+          "route53": { "label": "Route 53", "sub": "donde compré el dominio" },
+          "cloudfront": { "label": "CloudFront", "sub": "entrega rápido y seguro" },
+          "s3": { "label": "S3", "sub": "guarda los archivos" },
+          "acm": { "label": "ACM", "sub": "el candado de HTTPS" }
+        },
+        "edges": {
+          "lookup": "¿dónde está?",
+          "request": "pide la página",
+          "read": "lee",
+          "delegation": "le pasa el control del DNS"
+        }
+      },
+      "steps": [
+        { "title": "1 · Encontrar la página", "text": "El navegador le pregunta a Cloudflare dónde está natleal.click, como quien busca una dirección en el mapa." },
+        { "title": "2 · Entregarla rápido y segura", "text": "CloudFront envía la página desde el servidor más cercano al visitante, con el candado de HTTPS." },
+        { "title": "3 · Cuidar los archivos", "text": "Los archivos viven en S3 y nadie puede verlos directamente: solo CloudFront tiene permiso para leerlos." }
+      ]
+    }
+  },
+  "stack": {
+    "title": "Stack",
+    "groups": [
+      { "title": "Backend", "items": ["Node.js", "TypeScript", "Java", "Spring Boot", "Laravel"] },
+      { "title": "Datos", "items": ["PostgreSQL", "MySQL", "DynamoDB", "Redis"] },
+      { "title": "AWS", "items": ["Lambda", "S3", "SQS", "Secrets Manager", "CloudFront"] }
+    ]
+  },
+  "footer": {
+    "location": "Mérida, Yucatán, México"
+  }
+}

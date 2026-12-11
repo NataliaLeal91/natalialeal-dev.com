@@ -1,0 +1,91 @@
+{
+  "meta": {
+    "title": "Natalia Leal — Backend Developer",
+    "description": "Natalia Leal, a backend developer with over 10 years of experience in Node.js, TypeScript, and AWS."
+  },
+  "a11y": {
+    "skipLink": "Skip to content",
+    "mainNav": "Main navigation",
+    "contactNav": "Contact",
+    "factsLabel": "Quick facts",
+    "themeToDark": "Switch to dark mode",
+    "themeToLight": "Switch to light mode",
+    "languageGroup": "Language"
+  },
+  "language": {
+    "es": { "short": "ES", "name": "Español" },
+    "en": { "short": "EN", "name": "English" }
+  },
+  "header": {
+    "brand": "Natalia Leal",
+    "nav": [
+      { "href": "#trabajo", "label": "How I work" },
+      { "href": "#stack", "label": "Stack" },
+      { "href": "#contacto", "label": "Contact" }
+    ]
+  },
+  "hero": {
+    "role": "Backend | Middleware | AWS Certified | Environment Management | Web Developer",
+    "title": "I'm Natalia Leal, a backend developer with over 10 years of experience.",
+    "paragraphs": [
+      "In recent years I have focused on Node.js, TypeScript, and NestJS, building the APIs for a financial services application on a microservices architecture on AWS.",
+      "In my previous role I moved from writing services to coordinating releases across six teams, which strengthened my communication and gave me other perspectives on the development lifecycle. Today I'm looking to return to the technical core without losing that broader view."
+    ],
+    "cvButton": { "label": "Download CV", "href": "#" },
+    "contactButton": { "label": "Contact me", "href": "#contacto" },
+    "facts": [
+      { "label": "Experience", "value": "10+ years" },
+      { "label": "Last role", "value": "Backend · Macropay" },
+      { "label": "Certification", "value": "AWS Cloud Practitioner" },
+      { "label": "Based in", "value": "Mérida, Mexico" }
+    ]
+  },
+  "social": {
+    "title": "Find me on",
+    "linkedin": { "label": "LinkedIn", "handle": "professional profile" },
+    "github": { "label": "GitHub", "handle": "NataliaLeal91" },
+    "email": { "label": "Email", "handle": "direct contact" }
+  },
+  "work": {
+    "title": "How I work",
+    "hosting": {
+      "title": "How I built this page",
+      "description": "When someone visits this page, three things happen: first, the browser finds where it is; then the page is delivered quickly and securely; finally, the files are read from a protected place.",
+      "diagram": {
+        "title": "Diagram of how this page was built",
+        "description": "Step 1: the browser asks Cloudflare where the page is. Step 2: the browser requests the page from CloudFront, which delivers it securely with the ACM certificate. Step 3: CloudFront reads the files stored in S3, which nobody else can see. Route 53 is where the domain was bought, and it hands DNS control over to Cloudflare.",
+        "zones": { "cloudflare": "Cloudflare · Free plan", "aws": "AWS" },
+        "nodes": {
+          "visitor": { "label": "Visitor", "sub": "your browser" },
+          "cloudflare": { "label": "Cloudflare", "sub": "finds the address" },
+          "route53": { "label": "Route 53", "sub": "where I bought the domain" },
+          "cloudfront": { "label": "CloudFront", "sub": "delivers fast and secure" },
+          "s3": { "label": "S3", "sub": "stores the files" },
+          "acm": { "label": "ACM", "sub": "the HTTPS padlock" }
+        },
+        "edges": {
+          "lookup": "where is it?",
+          "request": "requests the page",
+          "read": "reads",
+          "delegation": "hands DNS control over"
+        }
+      },
+      "steps": [
+        { "title": "1 · Find the page", "text": "The browser asks Cloudflare where natleal.click is, like looking up an address on a map." },
+        { "title": "2 · Deliver it fast and securely", "text": "CloudFront sends the page from the server closest to the visitor, with the HTTPS padlock." },
+        { "title": "3 · Protect the files", "text": "The files live in S3 and nobody can see them directly: only CloudFront has permission to read them." }
+      ]
+    }
+  },
+  "stack": {
+    "title": "Stack",
+    "groups": [
+      { "title": "Backend", "items": ["Node.js", "TypeScript", "Java", "Spring Boot", "Laravel"] },
+      { "title": "Data", "items": ["PostgreSQL", "MySQL", "DynamoDB", "Redis"] },
+      { "title": "AWS", "items": ["Lambda", "S3", "SQS", "Secrets Manager", "CloudFront"] }
+    ]
+  },
+  "footer": {
+    "location": "Mérida, Yucatán, Mexico"
+  }
+}
