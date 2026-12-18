@@ -7,8 +7,8 @@ export default function Hero() {
   return (
     <section className="hero" aria-labelledby="hero-title">
       <div>
-        <p className="role">{hero.role}</p>
         <h1 id="hero-title">{hero.title}</h1>
+        <p className="role">{hero.role}</p>
         {hero.paragraphs.map((paragraph) => (
           <p className="lede" key={paragraph}>
             {paragraph}

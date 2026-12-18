@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Arquitectura natleal.click</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --accent: #6366f1;
+      --green: #22c55e;
+      --orange: #f59e0b;
+      --blue: #3b82f6;
+      --pink: #ec4899;
+      --cyan: #06b6d4;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --line: #334155;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 2rem;
+    }
+    h1 { text-align: center; font-size: 1.5rem; margin-bottom: 0.5rem; }
+    .subtitle { text-align: center; color: var(--muted); margin-bottom: 2rem; font-size: 0.9rem; }
+    
+    /* FLOW DIAGRAM */
+    .flow {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-bottom: 3rem;
+    }
+    .node {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 1rem 1.2rem;
+      text-align: center;
+      border: 2px solid transparent;
+      min-width: 100px;
+    }
+    .node.github { border-color: var(--text); }
+    .node.actions { border-color: var(--green); }
+    .node.s3 { border-color: var(--orange); }
+    .node.cf { border-color: var(--blue); }
+    .node.dns { border-color: var(--cyan); }
+    .node.user { border-color: var(--pink); }
+    .node .icon { font-size: 1.8rem; margin-bottom: 0.3rem; }
+    .node .label { font-weight: 600; font-size: 0.85rem; }
+    .node .sub { font-size: 0.7rem; color: var(--muted); }
+    .arrow { color: var(--muted); font-size: 1.2rem; }
+    
+    /* JOURNEY PATH */
+    .journey {
+      max-width: 900px;
+      margin: 0 auto;
+      position: relative;
+    }
+    .journey::before {
+      content: '';
+      position: absolute;
+      left: 24px;
+      top: 0;
+      bottom: 0;
+      width: 3px;
+      background: linear-gradient(to bottom, var(--cyan), var(--green), var(--orange), var(--pink));
+      border-radius: 3px;
+    }
+    .step {
+      position: relative;
+      padding-left: 60px;
+      padding-bottom: 2rem;
+    }
+    .step:last-child { padding-bottom: 0; }
+    .step-num {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 50px;
+      height: 50px;
+      background: var(--card);
+      border: 3px solid var(--cyan);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+      font-weight: 700;
+      z-index: 1;
+    }
+    .step:nth-child(2) .step-num { border-color: var(--green); }
+    .step:nth-child(3) .step-num { border-color: var(--orange); }
+    .step:nth-child(4) .step-num { border-color: var(--pink); }
+    .step:nth-child(5) .step-num { border-color: var(--blue); }
+    
+    .step-content {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 1.2rem;
+    }
+    .step-title {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 0.8rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .step-body { font-size: 0.85rem; }
+    
+    /* COMPONENTS GRID */
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.8rem; }
+    .mini-card {
+      background: var(--bg);
+      border-radius: 8px;
+      padding: 0.8rem;
+      text-align: center;
+    }
+    .mini-card .icon { font-size: 1.3rem; margin-bottom: 0.3rem; }
+    .mini-card .label { font-weight: 600; font-size: 0.8rem; }
+    .mini-card .sub { font-size: 0.65rem; color: var(--muted); }
+    .badge {
+      display: inline-block;
+      font-size: 0.6rem;
+      padding: 0.15rem 0.4rem;
+      border-radius: 3px;
+      margin-top: 0.3rem;
+      font-weight: 600;
+    }
+    .badge.free { background: var(--green); color: var(--bg); }
+    .badge.paid { background: var(--orange); color: var(--bg); }
+    .badge.unused { background: var(--muted); color: var(--bg); }
+    
+    /* COMPARISON */
+    .compare {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 1rem;
+      align-items: start;
+    }
+    .compare-box {
+      background: var(--bg);
+      border-radius: 10px;
+      padding: 1rem;
+      border: 2px solid var(--line);
+    }
+    .compare-box.bad { border-color: #ef4444; }
+    .compare-box.good { border-color: var(--green); }
+    .compare-arrow {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding-top: 2rem;
+      font-size: 1.5rem;
+      color: var(--muted);
+    }
+    
+    /* VISUAL FLOW */
+    .visual-flow {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+      background: var(--bg);
+      padding: 1rem;
+      border-radius: 8px;
+      margin: 0.8rem 0;
+    }
+    .vf-node {
+      background: var(--card);
+      padding: 0.4rem 0.6rem;
+      border-radius: 6px;
+      font-size: 0.75rem;
+    }
+    .vf-node.highlight {
+      background: var(--cyan);
+      color: var(--bg);
+      font-weight: 600;
+    }
+    .vf-arrow { color: var(--muted); font-size: 0.8rem; }
+    
+    /* INFO BOX */
+    .info-box {
+      background: var(--bg);
+      border-radius: 8px;
+      padding: 0.8rem;
+      margin-top: 0.8rem;
+      font-size: 0.8rem;
+    }
+    .info-box.tip { border-left: 3px solid var(--green); }
+    .info-box.warn { border-left: 3px solid var(--orange); }
+    
+    /* TABLE */
+    .simple-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.75rem;
+      margin-top: 0.8rem;
+    }
+    .simple-table th, .simple-table td {
+      padding: 0.5rem;
+      text-align: left;
+      border-bottom: 1px solid var(--line);
+    }
+    .simple-table th { color: var(--muted); font-weight: 500; }
+    
+    /* LEGEND */
+    .legend {
+      display: flex;
+      justify-content: center;
+      gap: 1.5rem;
+      margin-top: 3rem;
+      flex-wrap: wrap;
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+    
+    @media (max-width: 700px) {
+      .compare { grid-template-columns: 1fr; }
+      .compare-arrow { transform: rotate(90deg); padding: 1rem 0; }
+    }
+  </style>
+</head>
+<body>
+
+<h1>🌐 Arquitectura natleal.click</h1>
+<p class="subtitle">React + Vite → S3 + CloudFront + Cloudflare</p>
+
+<!-- MAIN FLOW DIAGRAM -->
+<div class="flow">
+  <div class="node github"><div class="icon">📦</div><div class="label">GitHub</div><div class="sub">Código</div></div>
+  <span class="arrow">→</span>
+  <div class="node actions"><div class="icon">⚙️</div><div class="label">Actions</div><div class="sub">Build + Deploy</div></div>
+  <span class="arrow">→</span>
+  <div class="node s3"><div class="icon">🪣</div><div class="label">S3</div><div class="sub">Archivos</div></div>
+  <span class="arrow">→</span>
+  <div class="node cf"><div class="icon">🌩️</div><div class="label">CloudFront</div><div class="sub">CDN</div></div>
+  <span class="arrow">→</span>
+  <div class="node dns"><div class="icon">☁️</div><div class="label">Cloudflare</div><div class="sub">DNS</div></div>
+  <span class="arrow">→</span>
+  <div class="node user"><div class="icon">👤</div><div class="label">Usuario</div><div class="sub">natleal.click</div></div>
+</div>
+
+<!-- JOURNEY: UNDERSTANDING THE STACK -->
+<div class="journey">
+
+  <!-- STEP 1: WHAT IS CLOUDFLARE -->
+  <div class="step">
+    <div class="step-num">☁️</div>
+    <div class="step-content">
+      <div class="step-title">Primero: ¿Qué es Cloudflare?</div>
+      <div class="step-body">
+        <p style="margin-bottom:0.8rem;">Cloudflare es una empresa de <strong>infraestructura de internet</strong>. Se pone entre los usuarios y tu servidor.</p>
+        
+        <div class="info-box tip">
+          <strong>🎯 Analogía:</strong> Es como un <strong>portero + cartero + guardia</strong> para tu sitio web. Filtra tráfico malo, cachea contenido y acelera todo.
+        </div>
+        
+        <p style="margin:0.8rem 0 0.5rem; font-weight:600; font-size:0.8rem;">Sus servicios principales:</p>
+        <div class="grid">
+          <div class="mini-card"><div class="icon">📝</div><div class="label">DNS</div><div class="sub">Traduce dominio → IP</div><div class="badge free">GRATIS</div></div>
+          <div class="mini-card"><div class="icon">🌐</div><div class="label">CDN</div><div class="sub">Caché global</div><div class="badge free">GRATIS</div></div>
+          <div class="mini-card"><div class="icon">🛡️</div><div class="label">DDoS</div><div class="sub">Bloquea ataques</div><div class="badge free">GRATIS</div></div>
+          <div class="mini-card"><div class="icon">🔗</div><div class="label">Tunnel</div><div class="sub">Expone localhost</div><div class="badge free">GRATIS</div></div>
+          <div class="mini-card"><div class="icon">👤</div><div class="label">Access</div><div class="sub">Auth antes de llegar</div><div class="badge free">50 users</div></div>
+          <div class="mini-card"><div class="icon">📦</div><div class="label">Pages</div><div class="sub">Hosting de sitios</div><div class="badge unused">No lo usás</div></div>
+        </div>
+        
+        <div class="info-box">
+          <strong>🎯 Lo que VOS usás:</strong> DNS (para natleal.click) + Tunnel + Access (para desarrollos localhost)
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 2: DOMAIN VS DNS ZONE -->
+  <div class="step">
+    <div class="step-num">🎓</div>
+    <div class="step-content">
+      <div class="step-title">Concepto clave: Dominio ≠ Zona DNS</div>
+      <div class="step-body">
+        <p style="margin-bottom:0.8rem;">Mucha gente confunde esto. <strong>Son dos cosas separadas que se pagan por separado.</strong></p>
+        
+        <div class="compare">
+          <div class="compare-box">
+            <div style="text-align:center; margin-bottom:0.6rem;">
+              <span style="font-size:1.5rem;">🏠</span>
+              <div style="font-weight:600; color:var(--pink);">DOMINIO</div>
+              <div style="font-size:0.7rem; color:var(--muted);">"natleal.click"</div>
+            </div>
+            <div style="font-size:0.75rem;">
+              <p>= La <strong>dirección</strong> de tu casa</p>
+              <p style="color:var(--muted); margin-top:0.3rem;">"Calle 50 #123"</p>
+              <div style="margin-top:0.6rem; padding:0.4rem; background:var(--card); border-radius:4px; text-align:center;">
+                <span style="color:var(--orange);">$10/año</span> al registrador
+              </div>
+            </div>
+          </div>
+          
+          <div class="compare-arrow">≠</div>
+          
+          <div class="compare-box">
+            <div style="text-align:center; margin-bottom:0.6rem;">
+              <span style="font-size:1.5rem;">📝</span>
+              <div style="font-weight:600; color:var(--cyan);">ZONA DNS</div>
+              <div style="font-size:0.7rem; color:var(--muted);">Records A, CNAME, MX...</div>
+            </div>
+            <div style="font-size:0.75rem;">
+              <p>= El <strong>directorio</strong> que dice dónde está</p>
+              <p style="color:var(--muted); margin-top:0.3rem;">"Las coordenadas GPS"</p>
+              <div style="margin-top:0.6rem; padding:0.4rem; background:var(--card); border-radius:4px; text-align:center;">
+                <span style="color:var(--cyan);">Hosting</span> de los records
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <p style="margin:1rem 0 0.5rem; font-weight:600; font-size:0.8rem;">Cuando alguien visita natleal.click:</p>
+        <div class="visual-flow">
+          <div class="vf-node">👤 Usuario</div>
+          <span class="vf-arrow">→</span>
+          <div class="vf-node">"natleal.click"</div>
+          <span class="vf-arrow">→</span>
+          <div class="vf-node highlight">📝 ZONA DNS</div>
+          <span class="vf-arrow">→</span>
+          <div class="vf-node">"IP: 13.224.x.x"</div>
+          <span class="vf-arrow">→</span>
+          <div class="vf-node">🌩️ CloudFront</div>
+          <span class="vf-arrow">→</span>
+          <div class="vf-node">🌐 Tu sitio</div>
+        </div>
+        
+        <div class="info-box tip">
+          <strong>💡 La zona DNS es el traductor</strong> que convierte "natleal.click" en una IP real.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 3: WHY CLOUDFLARE DNS -->
+  <div class="step">
+    <div class="step-num">💰</div>
+    <div class="step-content">
+      <div class="step-title">¿Por qué moví el DNS a Cloudflare?</div>
+      <div class="step-body">
+        <p style="margin-bottom:0.8rem;">Antes tenía <strong>todo en AWS</strong>. Funcionaba, pero pagaba de más.</p>
+        
+        <div class="compare">
+          <div class="compare-box bad">
+            <div style="text-align:center; margin-bottom:0.6rem;">
+              <span style="font-size:1.2rem;">❌</span>
+              <div style="font-weight:600; color:#ef4444;">ANTES</div>
+              <div style="font-size:0.65rem; color:var(--muted);">Todo en AWS</div>
+            </div>
+            <table class="simple-table">
+              <tr><td>📝 Route 53 (DNS)<br><span style="font-size:0.6rem; color:var(--muted);">hosting de la guía telefónica</span></td><td style="color:var(--orange);">$0.50/mes</td></tr>
+              <tr><td>🏠 Route 53 (Dominio)<br><span style="font-size:0.6rem; color:var(--muted);">el nombre "natleal.click"</span></td><td>$10/año</td></tr>
+              <tr><td>CloudFront</td><td style="color:var(--muted);">~$0.08/GB</td></tr>
+              <tr><td>S3</td><td style="color:var(--muted);">~$0.02/GB</td></tr>
+              <tr style="font-weight:600;"><td>DNS anual</td><td style="color:#ef4444;">~$6/año</td></tr>
+            </table>
+          </div>
+          
+          <div class="compare-arrow">→</div>
+          
+          <div class="compare-box good">
+            <div style="text-align:center; margin-bottom:0.6rem;">
+              <span style="font-size:1.2rem;">✓</span>
+              <div style="font-weight:600; color:var(--green);">AHORA</div>
+              <div style="font-size:0.65rem; color:var(--muted);">DNS en Cloudflare</div>
+            </div>
+            <table class="simple-table">
+              <tr><td>📝 Cloudflare (DNS)<br><span style="font-size:0.6rem; color:var(--muted);">hosting de la guía telefónica</span></td><td style="color:var(--green);">GRATIS</td></tr>
+              <tr><td>🏠 Route 53 (Dominio)<br><span style="font-size:0.6rem; color:var(--muted);">el nombre "natleal.click"</span></td><td>$10/año</td></tr>
+              <tr><td>CloudFront</td><td style="color:var(--muted);">~$0.08/GB</td></tr>
+              <tr><td>S3</td><td style="color:var(--muted);">~$0.02/GB</td></tr>
+              <tr style="font-weight:600;"><td>DNS anual</td><td style="color:var(--green);">$0</td></tr>
+            </table>
+          </div>
+        </div>
+        
+        <p style="margin:1rem 0 0.5rem; font-weight:600; font-size:0.8rem;">¿De dónde salen los $0.50/mes de Route 53?</p>
+        <div class="grid" style="grid-template-columns: 1fr 1fr;">
+          <div class="info-box" style="border-left:3px solid var(--orange);">
+            <strong style="color:var(--orange);">Route 53 cobra:</strong><br>
+            • $0.50/mes por zona hospedada<br>
+            • $0.40 por millón de queries<br>
+            • <em style="color:var(--muted);">Aunque tengas 0 visitas, pagás la zona</em>
+          </div>
+          <div class="info-box" style="border-left:3px solid var(--green);">
+            <strong style="color:var(--green);">Cloudflare es gratis porque:</strong><br>
+            • DNS es "loss leader" (te atrae)<br>
+            • Ganan con Workers, R2, etc.<br>
+            • <em style="color:var(--muted);">El DNS gratis es el anzuelo</em>
+          </div>
+        </div>
+        
+        <div class="info-box tip" style="margin-top:1rem;">
+          <strong>📍 Tu configuración actual:</strong><br>
+          <span style="color:var(--orange);">●</span> Dominio: Route 53 Domains → $10/año<br>
+          <span style="color:var(--cyan);">●</span> Zona DNS: Cloudflare → $0
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 4: TUNNEL -->
+  <div class="step">
+    <div class="step-num">🔗</div>
+    <div class="step-content">
+      <div class="step-title">Bonus: Tunnel para desarrollos localhost</div>
+      <div class="step-body">
+        <p style="margin-bottom:0.8rem;">Cloudflare Tunnel te deja <strong>exponer tu laptop a internet sin abrir puertos</strong>.</p>
+        
+        <div class="visual-flow">
+          <div class="vf-node">📱 Teléfono</div>
+          <span class="vf-arrow">→</span>
+          <div class="vf-node highlight">☁️ Cloudflare</div>
+          <span class="vf-arrow">→</span>
+          <div class="vf-node highlight">🔗 Tunnel</div>
+          <span class="vf-arrow">→</span>
+          <div class="vf-node">💻 Tu laptop</div>
+        </div>
+        
+        <div class="compare" style="margin-top:1rem;">
+          <div class="compare-box good">
+            <div style="text-align:center; margin-bottom:0.5rem;">
+              <div style="font-weight:600; color:var(--green); font-size:0.85rem;">✓ Cloudflare Tunnel</div>
+              <div style="font-size:0.65rem; color:var(--muted);">Lo que usás para desarrollos localhost</div>
+            </div>
+            <div style="font-size:0.7rem;">
+              • <code style="background:var(--card); padding:0.1rem 0.3rem; border-radius:3px;">cloudflared</code> corre en tu laptop<br>
+              • Conexión saliente (no abrís puertos)<br>
+              • Access = login con email + OTP<br>
+              • <strong style="color:var(--green);">Gratis</strong>
+            </div>
+          </div>
+          
+          <div class="compare-arrow">vs</div>
+          
+          <div class="compare-box bad">
+            <div style="text-align:center; margin-bottom:0.5rem;">
+              <div style="font-weight:600; color:#ef4444; font-size:0.85rem;">✗ Alternativa AWS</div>
+              <div style="font-size:0.65rem; color:var(--muted);">Lo que tendrías que hacer</div>
+            </div>
+            <div style="font-size:0.7rem;">
+              • <strong>Opción A:</strong> Abrir puertos en router (inseguro)<br>
+              • <strong>Opción B:</strong> EC2 como relay (~$5-10/mes)<br>
+              • <strong>Opción C:</strong> SSM (complejo, no es para web)<br>
+              • <strong style="color:#ef4444;">AWS no tiene Tunnel gratis</strong>
+            </div>
+          </div>
+        </div>
+        
+        <div class="info-box tip">
+          <strong>🎯 Resumen:</strong> Por eso desarrollos localhost usa Cloudflare — Tunnel gratis, sin abrir puertos, con auth incluida.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 5: DNS ANATOMY -->
+  <div class="step">
+    <div class="step-num">🧩</div>
+    <div class="step-content">
+      <div class="step-title">Anatomía del DNS: las 3 piezas que necesitás entender</div>
+      <div class="step-body">
+        <p style="margin-bottom:1rem;">Antes de migrar, tenés que entender <strong>qué piezas existen</strong> y <strong>cuál se modifica</strong>.</p>
+        
+        <!-- PIECE 1: REGISTRAR -->
+        <div style="background:linear-gradient(135deg, #7c2d12 0%, #9a3412 100%); border-radius:10px; padding:1rem; margin-bottom:1rem;">
+          <div style="display:flex; align-items:center; gap:0.6rem; margin-bottom:0.6rem;">
+            <span style="font-size:1.5rem;">🏠</span>
+            <div>
+              <div style="font-weight:600;">Pieza 1: REGISTRADOR (Registrar)</div>
+              <div style="font-size:0.7rem; color:var(--muted);">Donde COMPRASTE el dominio</div>
+            </div>
+          </div>
+          <div style="background:var(--bg); border-radius:6px; padding:0.8rem; font-size:0.75rem;">
+            <div style="margin-bottom:0.5rem;"><strong>Qué es:</strong> La empresa que te vendió "natleal.click" y lo registró a tu nombre.</div>
+            <div style="margin-bottom:0.5rem;"><strong>Tu caso:</strong> <span style="color:var(--orange);">Route 53 Domains</span> (AWS)</div>
+            <div style="margin-bottom:0.5rem;"><strong>Costo:</strong> $10/año (renovación del dominio)</div>
+            <div style="margin-bottom:0.5rem;"><strong>Qué guarda:</strong></div>
+            <div style="background:var(--card); border-radius:4px; padding:0.5rem; font-family:monospace; font-size:0.65rem;">
+              <div>Dominio: <span style="color:var(--pink);">natleal.click</span></div>
+              <div>Dueño: <span style="color:var(--text);">Natalia Leal</span></div>
+              <div>Nameservers: <span style="color:var(--cyan);">melina.ns.cloudflare.com, merlin.ns.cloudflare.com</span> ← <strong>ESTO es lo que cambié</strong></div>
+            </div>
+            <div style="margin-top:0.5rem; color:var(--green); font-size:0.7rem;">✔ NO se migra. Sigue en Route 53.</div>
+          </div>
+        </div>
+        
+        <!-- PIECE 2: NAMESERVERS -->
+        <div style="background:linear-gradient(135deg, #065f46 0%, #047857 100%); border-radius:10px; padding:1rem; margin-bottom:1rem;">
+          <div style="display:flex; align-items:center; gap:0.6rem; margin-bottom:0.6rem;">
+            <span style="font-size:1.5rem;">📡</span>
+            <div>
+              <div style="font-weight:600;">Pieza 2: NAMESERVERS (NS)</div>
+              <div style="font-size:0.7rem; color:var(--muted);">Los servidores que RESPONDEN las preguntas de DNS</div>
+            </div>
+          </div>
+          <div style="background:var(--bg); border-radius:6px; padding:0.8rem; font-size:0.75rem;">
+            <div style="margin-bottom:0.5rem;"><strong>Qué es:</strong> Cuando alguien pregunta "¿dónde está natleal.click?", estos servidores responden.</div>
+            <div style="margin-bottom:0.5rem;"><strong>Analogía:</strong> Es como la <strong>operadora telefónica</strong> que buscas en la guía y te da el número.</div>
+            <div style="margin-bottom:0.6rem;"><strong>Cambio que hice:</strong></div>
+            <div style="display:grid; grid-template-columns:1fr auto 1fr; gap:0.5rem; align-items:center;">
+              <div style="background:var(--card); border-radius:4px; padding:0.5rem; text-align:center; opacity:0.6; text-decoration:line-through;">
+                <div style="font-size:0.6rem; color:var(--muted);">ANTES</div>
+                <div style="font-family:monospace; font-size:0.6rem;">awsdns-52.org</div>
+                <div style="font-family:monospace; font-size:0.6rem;">awsdns-12.com</div>
+                <div style="font-size:0.55rem; color:var(--orange); margin-top:0.3rem;">Route 53 respondía</div>
+              </div>
+              <span>→</span>
+              <div style="background:var(--cyan); color:var(--bg); border-radius:4px; padding:0.5rem; text-align:center;">
+                <div style="font-size:0.6rem; opacity:0.8;">AHORA</div>
+                <div style="font-family:monospace; font-size:0.6rem; font-weight:600;">melina.ns.cloudflare.com</div>
+                <div style="font-family:monospace; font-size:0.6rem; font-weight:600;">merlin.ns.cloudflare.com</div>
+                <div style="font-size:0.55rem; margin-top:0.3rem;">Cloudflare responde</div>
+              </div>
+            </div>
+            <div style="margin-top:0.5rem; color:var(--cyan); font-size:0.7rem;">✔ ESTO es lo que cambié en el Registrador (Route 53 Domains)</div>
+          </div>
+        </div>
+        
+        <!-- PIECE 3: DNS RECORDS -->
+        <div style="background:linear-gradient(135deg, #1e3a5f 0%, #2563eb 100%); border-radius:10px; padding:1rem; margin-bottom:1rem;">
+          <div style="display:flex; align-items:center; gap:0.6rem; margin-bottom:0.6rem;">
+            <span style="font-size:1.5rem;">📝</span>
+            <div>
+              <div style="font-weight:600;">Pieza 3: DNS RECORDS (la guía telefónica)</div>
+              <div style="font-size:0.7rem; color:var(--muted);">Las líneas que dicen "este nombre → va a este lugar"</div>
+            </div>
+          </div>
+          <div style="background:var(--bg); border-radius:6px; padding:0.8rem; font-size:0.75rem;">
+            <div style="margin-bottom:0.5rem;"><strong>Qué es:</strong> La lista de "traducciones" de nombres a direcciones IP o a otros nombres.</div>
+            <div style="margin-bottom:0.6rem;"><strong>Tipos más comunes:</strong></div>
+            <table style="width:100%; border-collapse:collapse; font-size:0.7rem;">
+              <tr style="border-bottom:1px solid var(--line);">
+                <td style="padding:0.4rem;"><span style="background:var(--cyan); color:var(--bg); padding:0.1rem 0.3rem; border-radius:3px; font-weight:600;">A</span></td>
+                <td style="padding:0.4rem;">Nombre → IP directa</td>
+                <td style="padding:0.4rem; color:var(--muted); font-family:monospace;">natleal.click → 192.0.2.1</td>
+              </tr>
+              <tr style="border-bottom:1px solid var(--line);">
+                <td style="padding:0.4rem;"><span style="background:var(--green); color:var(--bg); padding:0.1rem 0.3rem; border-radius:3px; font-weight:600;">CNAME</span></td>
+                <td style="padding:0.4rem;">Nombre → otro nombre</td>
+                <td style="padding:0.4rem; color:var(--muted); font-family:monospace;">www → natleal.click</td>
+              </tr>
+              <tr style="border-bottom:1px solid var(--line);">
+                <td style="padding:0.4rem;"><span style="background:var(--orange); color:var(--bg); padding:0.1rem 0.3rem; border-radius:3px; font-weight:600;">MX</span></td>
+                <td style="padding:0.4rem;">Correo → servidor de mail</td>
+                <td style="padding:0.4rem; color:var(--muted); font-family:monospace;">@ → mail.google.com</td>
+              </tr>
+              <tr>
+                <td style="padding:0.4rem;"><span style="background:var(--pink); color:var(--bg); padding:0.1rem 0.3rem; border-radius:3px; font-weight:600;">NS</span></td>
+                <td style="padding:0.4rem;">Nameservers del dominio</td>
+                <td style="padding:0.4rem; color:var(--muted); font-family:monospace;">@ → melina.ns.cloudflare.com</td>
+              </tr>
+            </table>
+            <div style="margin-top:0.8rem;"><strong>Mis records (los que copié a Cloudflare):</strong></div>
+            <div style="background:var(--card); border-radius:4px; padding:0.5rem; margin-top:0.4rem; font-family:monospace; font-size:0.65rem;">
+              <div><span style="color:var(--green);">CNAME</span> natleal.click → <span style="color:var(--blue);">d1rxmn1pjbsoaf.cloudfront.net</span> <span style="color:var(--muted);">(mi sitio en CloudFront)</span></div>
+              <div><span style="color:var(--green);">CNAME</span> www → <span style="color:var(--blue);">d1rxmn1pjbsoaf.cloudfront.net</span></div>
+              <div><span style="color:var(--green);">CNAME</span> remote → <span style="color:var(--cyan);">cba4f5d5-...cfargotunnel.com</span> <span style="color:var(--muted);">(Tunnel para desarrollos localhost)</span></div>
+              <div><span style="color:var(--green);">CNAME</span> _acm-validation → <span style="color:var(--orange);">...acm-validations.aws</span> <span style="color:var(--muted);">(para el certificado SSL)</span></div>
+            </div>
+            <div style="margin-top:0.5rem; color:var(--blue); font-size:0.7rem;">✔ Estos records ahora viven en Cloudflare (antes en Route 53 Hosted Zone)</div>
+          </div>
+        </div>
+        
+        <!-- SUMMARY -->
+        <div style="background:var(--card); border-radius:8px; padding:1rem;">
+          <div style="font-weight:600; font-size:0.85rem; margin-bottom:0.6rem;">🎯 Resumen: ¿Qué se modificó?</div>
+          <table style="width:100%; border-collapse:collapse; font-size:0.75rem;">
+            <tr style="border-bottom:1px solid var(--line);">
+              <td style="padding:0.5rem;"><strong>Pieza</strong></td>
+              <td style="padding:0.5rem;"><strong>Dónde</strong></td>
+              <td style="padding:0.5rem;"><strong>¿Se modificó?</strong></td>
+              <td style="padding:0.5rem;"><strong>Acción</strong></td>
+            </tr>
+            <tr style="border-bottom:1px solid var(--line);">
+              <td style="padding:0.5rem;">🏠 Registrador</td>
+              <td style="padding:0.5rem; color:var(--orange);">Route 53 Domains</td>
+              <td style="padding:0.5rem; color:var(--orange);">Sí, parcial</td>
+              <td style="padding:0.5rem;">Cambié los NS que apuntan a Cloudflare</td>
+            </tr>
+            <tr style="border-bottom:1px solid var(--line);">
+              <td style="padding:0.5rem;">📡 Nameservers</td>
+              <td style="padding:0.5rem; color:var(--cyan);">Cloudflare</td>
+              <td style="padding:0.5rem; color:var(--green);">Sí, migrado</td>
+              <td style="padding:0.5rem;">Ahora responde Cloudflare, no Route 53</td>
+            </tr>
+            <tr>
+              <td style="padding:0.5rem;">📝 DNS Records</td>
+              <td style="padding:0.5rem; color:var(--cyan);">Cloudflare</td>
+              <td style="padding:0.5rem; color:var(--green);">Sí, copiados</td>
+              <td style="padding:0.5rem;">Los recreé en Cloudflare (mismos valores)</td>
+            </tr>
+          </table>
+        </div>
+        
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 6: HOW TO LINK ROUTE53 TO CLOUDFLARE -->
+  <div class="step">
+    <div class="step-num">🔧</div>
+    <div class="step-content">
+      <div class="step-title">Cómo enlacé Route 53 con Cloudflare (paso a paso)</div>
+      <div class="step-body">
+        <p style="margin-bottom:0.8rem;">El dominio sigue <strong>registrado en Route 53</strong>, pero los nameservers apuntan a Cloudflare.</p>
+        
+        <p style="margin:0.8rem 0 0.5rem; font-weight:600; font-size:0.85rem;">Paso a paso:</p>
+        
+        <div style="position:relative; padding-left:20px; border-left:2px solid var(--cyan);">
+          
+          <div style="margin-bottom:1rem;">
+            <div style="position:absolute; left:-8px; width:14px; height:14px; background:var(--cyan); border-radius:50%;"></div>
+            <div style="font-weight:600; font-size:0.8rem; color:var(--cyan);">1. Crear zona en Cloudflare</div>
+            <div style="font-size:0.75rem; color:var(--muted); margin-top:0.3rem;">Dashboard → Add a domain → "natleal.click" → Plan Free</div>
+            <div class="visual-flow" style="margin:0.5rem 0; padding:0.6rem;">
+              <div class="vf-node">Cloudflare Dashboard</div>
+              <span class="vf-arrow">→</span>
+              <div class="vf-node">Add domain</div>
+              <span class="vf-arrow">→</span>
+              <div class="vf-node highlight">Zona creada</div>
+            </div>
+          </div>
+          
+          <div style="margin-bottom:1rem;">
+            <div style="position:absolute; left:-8px; width:14px; height:14px; background:var(--cyan); border-radius:50%;"></div>
+            <div style="font-weight:600; font-size:0.8rem; color:var(--cyan);">2. Copiar los DNS records</div>
+            
+            <div style="background:linear-gradient(135deg, #1e1b4b 0%, #312e81 100%); border-radius:8px; padding:0.8rem; margin-top:0.5rem;">
+              <div style="font-size:0.75rem; margin-bottom:0.6rem;">
+                <strong>📖 ¿Qué son los DNS records?</strong><br>
+                <span style="color:var(--muted);">Son las "líneas" de tu directorio. Cada una dice: "este nombre → va a este lugar".</span>
+              </div>
+              
+              <div style="background:var(--bg); border-radius:6px; padding:0.6rem; font-size:0.7rem;">
+                <div style="color:var(--muted); margin-bottom:0.5rem; font-size:0.65rem;">ANALOGÍA: Es como una guía telefónica</div>
+                <table style="width:100%; border-collapse:collapse;">
+                  <tr style="border-bottom:1px solid var(--line);">
+                    <td style="padding:0.4rem; color:var(--muted);">Nombre</td>
+                    <td style="padding:0.4rem; color:var(--muted);">→</td>
+                    <td style="padding:0.4rem; color:var(--muted);">Teléfono (destino)</td>
+                  </tr>
+                  <tr style="border-bottom:1px solid var(--line);">
+                    <td style="padding:0.4rem;"><span style="color:var(--pink);">natleal.click</span></td>
+                    <td style="padding:0.4rem;">→</td>
+                    <td style="padding:0.4rem;"><span style="color:var(--blue);">CloudFront (tu sitio)</span></td>
+                  </tr>
+                  <tr style="border-bottom:1px solid var(--line);">
+                    <td style="padding:0.4rem;"><span style="color:var(--pink);">www.natleal.click</span></td>
+                    <td style="padding:0.4rem;">→</td>
+                    <td style="padding:0.4rem;"><span style="color:var(--blue);">CloudFront (tu sitio)</span></td>
+                  </tr>
+                  <tr>
+                    <td style="padding:0.4rem;"><span style="color:var(--pink);">_acm-validation...</span></td>
+                    <td style="padding:0.4rem;">→</td>
+                    <td style="padding:0.4rem;"><span style="color:var(--orange);">AWS (prueba que el dominio es tuyo)</span></td>
+                  </tr>
+                </table>
+              </div>
+              
+              <div style="font-size:0.7rem; color:var(--muted); margin-top:0.6rem; text-align:center;">
+                📤 Estos records estaban en Route 53 → 📥 Los copié a Cloudflare
+              </div>
+            </div>
+          </div>
+          
+          <div style="margin-bottom:1rem;">
+            <div style="position:absolute; left:-8px; width:14px; height:14px; background:var(--cyan); border-radius:50%;"></div>
+            <div style="font-weight:600; font-size:0.8rem; color:var(--cyan);">3. Cloudflare te da sus nameservers</div>
+            
+            <div style="background:linear-gradient(135deg, #064e3b 0%, #065f46 100%); border-radius:8px; padding:0.8rem; margin-top:0.5rem;">
+              <div style="font-size:0.75rem; margin-bottom:0.6rem;">
+                <strong>📖 ¿Qué son los nameservers?</strong><br>
+                <span style="color:var(--muted);">Son los servidores que GUARDAN tu guía telefónica. Cuando alguien pregunta "dónde está natleal.click", el nameserver responde.</span>
+              </div>
+              
+              <div style="background:var(--bg); border-radius:6px; padding:0.8rem; font-size:0.75rem;">
+                <div style="display:grid; grid-template-columns:1fr auto 1fr; gap:0.5rem; align-items:center; text-align:center;">
+                  <div>
+                    <div style="color:var(--muted); font-size:0.65rem;">ANTES</div>
+                    <div style="background:var(--card); padding:0.4rem; border-radius:4px; margin-top:0.3rem; text-decoration:line-through; opacity:0.6;">
+                      <div style="font-size:0.65rem;">awsdns-01.org</div>
+                      <div style="font-size:0.65rem;">awsdns-02.com</div>
+                    </div>
+                    <div style="font-size:0.6rem; color:var(--orange); margin-top:0.3rem;">Route 53 respondía</div>
+                  </div>
+                  <div style="font-size:1.2rem;">→</div>
+                  <div>
+                    <div style="color:var(--muted); font-size:0.65rem;">AHORA</div>
+                    <div style="background:var(--cyan); color:var(--bg); padding:0.4rem; border-radius:4px; margin-top:0.3rem; font-weight:600;">
+                      <div style="font-size:0.65rem;">melina.ns.cloudflare.com</div>
+                      <div style="font-size:0.65rem;">merlin.ns.cloudflare.com</div>
+                    </div>
+                    <div style="font-size:0.6rem; color:var(--green); margin-top:0.3rem;">Cloudflare responde</div>
+                  </div>
+                </div>
+              </div>
+              
+              <div style="font-size:0.7rem; color:var(--muted); margin-top:0.6rem; text-align:center;">
+                💡 Es como cambiar de compañía telefónica pero conservar tu número
+              </div>
+            </div>
+          </div>
+          
+          <div style="margin-bottom:1rem;">
+            <div style="position:absolute; left:-8px; width:14px; height:14px; background:var(--orange); border-radius:50%;"></div>
+            <div style="font-weight:600; font-size:0.8rem; color:var(--orange);">4. Cambiar nameservers en Route 53 Domains</div>
+            <div style="font-size:0.75rem; color:var(--muted); margin-top:0.3rem;">Route 53 → Registered domains → natleal.click → Name servers → Edit</div>
+            <div class="visual-flow" style="margin:0.5rem 0; padding:0.6rem;">
+              <div class="vf-node" style="text-decoration:line-through; opacity:0.5;">awsdns-xx.org</div>
+              <span class="vf-arrow">→</span>
+              <div class="vf-node highlight">melina.ns.cloudflare.com</div>
+            </div>
+          </div>
+          
+          <div>
+            <div style="position:absolute; left:-8px; width:14px; height:14px; background:var(--green); border-radius:50%;"></div>
+            <div style="font-weight:600; font-size:0.8rem; color:var(--green);">5. Esperar propagación (~5 min)</div>
+            <div style="font-size:0.75rem; color:var(--muted); margin-top:0.3rem;">El TLD .click actualiza la delegación. Cloudflare muestra "Active".</div>
+          </div>
+          
+        </div>
+        
+        <div class="info-box tip" style="margin-top:1rem;">
+          <strong>💡 Resultado:</strong> El dominio sigue siendo tuyo en Route 53 ($10/año), pero las consultas DNS las responde Cloudflare (gratis).
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 6: SUBDOMAIN FOR desarrollos localhost -->
+  <div class="step">
+    <div class="step-num">🌐</div>
+    <div class="step-content">
+      <div class="step-title">Cómo agregué el subdominio remote.natleal.click</div>
+      <div class="step-body">
+        <p style="margin-bottom:0.8rem;">Para desarrollos localhost necesitaba <strong>remote.natleal.click</strong> apuntando a mi laptop via Tunnel.</p>
+        
+        <p style="margin:0.8rem 0 0.5rem; font-weight:600; font-size:0.85rem;">Paso a paso:</p>
+        
+        <div style="position:relative; padding-left:20px; border-left:2px solid var(--pink);">
+          
+          <div style="margin-bottom:1rem;">
+            <div style="position:absolute; left:-8px; width:14px; height:14px; background:var(--pink); border-radius:50%;"></div>
+            <div style="font-weight:600; font-size:0.8rem; color:var(--pink);">1. Crear el Tunnel en Cloudflare</div>
+            <div style="font-size:0.75rem; color:var(--muted); margin-top:0.3rem;">Zero Trust → Networks → Tunnels → Create tunnel</div>
+            <div style="background:var(--bg); border-radius:6px; padding:0.6rem; margin-top:0.5rem; font-size:0.7rem; font-family:monospace;">
+              <div style="color:var(--muted);">Tunnel name: <span style="color:var(--text);">localhost</span></div>
+              <div style="color:var(--muted);">Tunnel ID: <span style="color:var(--text);">cba4f5d5-7725-...</span></div>
+            </div>
+          </div>
+          
+          <div style="margin-bottom:1rem;">
+            <div style="position:absolute; left:-8px; width:14px; height:14px; background:var(--pink); border-radius:50%;"></div>
+            <div style="font-weight:600; font-size:0.8rem; color:var(--pink);">2. Instalar cloudflared en la laptop</div>
+            <div style="background:var(--bg); border-radius:6px; padding:0.6rem; margin-top:0.5rem; font-size:0.7rem; font-family:monospace;">
+              <div style="color:var(--cyan);">winget install Cloudflare.cloudflared</div>
+              <div style="color:var(--cyan); margin-top:0.3rem;">cloudflared tunnel login</div>
+            </div>
+          </div>
+          
+          <div style="margin-bottom:1rem;">
+            <div style="position:absolute; left:-8px; width:14px; height:14px; background:var(--pink); border-radius:50%;"></div>
+            <div style="font-weight:600; font-size:0.8rem; color:var(--pink);">3. Configurar el routing</div>
+            <div style="font-size:0.75rem; color:var(--muted); margin-top:0.3rem;">En el Tunnel, agregar Public Hostname:</div>
+            <div style="background:var(--bg); border-radius:6px; padding:0.6rem; margin-top:0.5rem; font-size:0.7rem;">
+              <div><span style="color:var(--muted);">Subdomain:</span> <span style="color:var(--text);">remote</span></div>
+              <div><span style="color:var(--muted);">Domain:</span> <span style="color:var(--text);">natleal.click</span></div>
+              <div><span style="color:var(--muted);">Service:</span> <span style="color:var(--text);">http://localhost:3000</span></div>
+            </div>
+          </div>
+          
+          <div style="margin-bottom:1rem;">
+            <div style="position:absolute; left:-8px; width:14px; height:14px; background:var(--pink); border-radius:50%;"></div>
+            <div style="font-weight:600; font-size:0.8rem; color:var(--pink);">4. Cloudflare crea el CNAME automáticamente</div>
+            <div style="background:var(--bg); border-radius:6px; padding:0.6rem; margin-top:0.5rem; font-size:0.7rem; font-family:monospace;">
+              <span style="color:var(--cyan);">CNAME</span> &nbsp; remote &nbsp;→&nbsp; cba4f5d5-...cfargotunnel.com
+            </div>
+          </div>
+          
+          <div style="margin-bottom:1rem;">
+            <div style="position:absolute; left:-8px; width:14px; height:14px; background:var(--pink); border-radius:50%;"></div>
+            <div style="font-weight:600; font-size:0.8rem; color:var(--pink);">5. Agregar Access (autenticación)</div>
+            <div style="font-size:0.75rem; color:var(--muted); margin-top:0.3rem;">Zero Trust → Access → Applications → Add application</div>
+            <div style="background:var(--bg); border-radius:6px; padding:0.6rem; margin-top:0.5rem; font-size:0.7rem;">
+              <div><span style="color:var(--muted);">Domain:</span> <span style="color:var(--text);">remote.natleal.click</span></div>
+              <div><span style="color:var(--muted);">Policy:</span> <span style="color:var(--text);">Allow emails = tu@email.com</span></div>
+              <div><span style="color:var(--muted);">Auth:</span> <span style="color:var(--text);">One-time PIN por email</span></div>
+            </div>
+          </div>
+          
+          <div>
+            <div style="position:absolute; left:-8px; width:14px; height:14px; background:var(--green); border-radius:50%;"></div>
+            <div style="font-weight:600; font-size:0.8rem; color:var(--green);">6. Correr cloudflared</div>
+            <div style="background:var(--bg); border-radius:6px; padding:0.6rem; margin-top:0.5rem; font-size:0.7rem; font-family:monospace;">
+              <span style="color:var(--cyan);">cloudflared tunnel run localhost</span>
+            </div>
+          </div>
+          
+        </div>
+        
+        <p style="margin:1rem 0 0.5rem; font-weight:600; font-size:0.85rem;">Flujo final:</p>
+        <div class="visual-flow">
+          <div class="vf-node">📱 Teléfono</div>
+          <span class="vf-arrow">→</span>
+          <div class="vf-node">remote.natleal.click</div>
+          <span class="vf-arrow">→</span>
+          <div class="vf-node highlight">👤 Access (login)</div>
+          <span class="vf-arrow">→</span>
+          <div class="vf-node highlight">🔗 Tunnel</div>
+          <span class="vf-arrow">→</span>
+          <div class="vf-node">💻 localhost:3000</div>
+        </div>
+        
+        <div class="info-box tip" style="margin-top:1rem;">
+          <strong>🎯 Resultado:</strong> Desde cualquier lugar puedo acceder a mi laptop en <strong>remote.natleal.click</strong>, con login por email, sin abrir puertos.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 7: TRADEOFF -->
+  <div class="step">
+    <div class="step-num">⚖️</div>
+    <div class="step-content">
+      <div class="step-title">El tradeoff que acepté</div>
+      <div class="step-body">
+        <div class="info-box warn">
+          <strong style="color:var(--orange);">⚠️ DNS en Cloudflare + Hosting en AWS = 2 consolas.</strong>
+        </div>
+        
+        <p style="margin:1rem 0 0.5rem; font-weight:600; font-size:0.85rem;">¿Por qué no migré TODO a Cloudflare (Pages)?</p>
+        <div class="grid" style="grid-template-columns: 1fr 1fr;">
+          <div class="info-box" style="border-left:3px solid var(--blue); margin:0;">
+            <strong style="color:var(--blue);">CloudFront tiene:</strong><br>
+            • <strong>OAI</strong> <span style="color:var(--muted);">(Origin Access Identity)</span>: S3 privado, solo CloudFront accede<br>
+            • <strong>ACM</strong> <span style="color:var(--muted);">(AWS Certificate Manager)</span>: SSL gratis ya configurado<br>
+            • Más edge locations en LATAM
+          </div>
+          <div class="info-box" style="border-left:3px solid var(--cyan); margin:0;">
+            <strong style="color:var(--cyan);">Cloudflare Pages sería:</strong><br>
+            • Migrar hosting + rebuild pipeline<br>
+            • Reconfigurar SSL<br>
+            • Riesgo de downtime en la migración<br>
+            • Ahorro: $0 (ya es gratis con S3)
+          </div>
+        </div>
+        
+        <div class="info-box tip" style="margin-top:1rem;">
+          <strong>🎯 Decisión:</strong> Mover solo el DNS (gratis, 0 riesgo) y dejar el hosting donde funciona. El costo de migrar > el beneficio.
+        </div>
+        
+        <p style="margin:1rem 0 0.5rem; font-weight:600; font-size:0.8rem;">📍 Qué quedó dónde:</p>
+        <div class="grid" style="grid-template-columns: repeat(2, 1fr);">
+          <div class="mini-card" style="text-align:left; padding:0.6rem;">
+            <span style="color:var(--cyan);">●</span> <strong>Cloudflare:</strong> DNS, Tunnel, Access <span style="color:var(--muted);">(login antes de entrar a desarrollos localhost)</span>
+          </div>
+          <div class="mini-card" style="text-align:left; padding:0.6rem;">
+            <span style="color:var(--orange);">●</span> <strong>Route 53:</strong> Dominio registrado
+          </div>
+          <div class="mini-card" style="text-align:left; padding:0.6rem;">
+            <span style="color:var(--blue);">●</span> <strong>CloudFront:</strong> CDN + SSL
+          </div>
+          <div class="mini-card" style="text-align:left; padding:0.6rem;">
+            <span style="color:var(--orange);">●</span> <strong>S3:</strong> Archivos estáticos
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="legend">
+  <div class="legend-item"><div class="legend-dot" style="background:var(--text);"></div> Código</div>
+  <div class="legend-item"><div class="legend-dot" style="background:var(--green);"></div> CI/CD</div>
+  <div class="legend-item"><div class="legend-dot" style="background:var(--orange);"></div> AWS</div>
+  <div class="legend-item"><div class="legend-dot" style="background:var(--cyan);"></div> Cloudflare</div>
+</div>
+
+</body>
+</html>
